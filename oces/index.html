@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>BARC OCES 2026 Physics Ranking</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1522;--panel:#152235;--panel2:#1b2b41;--text:#eef4fb;--muted:#9aabc0;--line:#2a3b51;--accent:#8bd3ff}
+:root.light{color-scheme:light;--bg:#f3f6fa;--panel:#fff;--panel2:#edf2f7;--text:#172538;--muted:#637286;--line:#dbe3ec;--accent:#08649e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1120px;margin:auto;padding:28px 18px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+h1{font-size:24px;letter-spacing:-.04em;margin:0}h2{font-size:17px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px;margin:0}
+button,input,select{font:inherit}
+button,.select,.search{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 11px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+.summary{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:145px;flex:1}
+.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:22px}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.8fr);gap:14px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;min-width:0}
+.tools{display:flex;gap:8px;margin:13px 0}.search{flex:1;min-width:120px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:collapse;width:100%;min-width:540px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 11px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:var(--panel2);color:var(--muted);font-size:11px;font-weight:650}
+th:first-child,td:first-child{text-align:center}th:nth-child(2),td:nth-child(2){text-align:left}
+tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:color-mix(in srgb,var(--accent) 10%,transparent)}tbody tr:last-child td{border:0}
+.name{font-weight:650}.comp{display:block;color:var(--muted);font-size:11px}.rank{color:var(--muted)}.total{color:var(--accent);font-weight:750}
+.profiletop{display:flex;justify-content:space-between;gap:8px;align-items:start}.rankpill{font-size:12px;color:var(--accent);border:1px solid var(--line);border-radius:30px;padding:4px 9px}
+.big{font-size:32px;font-weight:800;letter-spacing:-.04em;margin-top:12px}.muted{color:var(--muted);font-size:12px}
+.breakdown{display:grid;gap:11px;margin-top:17px}.subject{display:grid;grid-template-columns:1fr auto;gap:4px 8px}.subject span{font-size:12px;color:var(--muted)}.subject b{font-size:12px}.bar{grid-column:1/-1;height:6px;background:var(--panel2);border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);border-radius:10px}
+.footer{margin-top:16px;color:var(--muted);font-size:11px}
+button:focus-visible,input:focus-visible,select:focus-visible,tr:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.summary{display:grid;grid-template-columns:repeat(3,1fr)}.stat{min-width:0;padding:10px}.stat strong{font-size:19px}}
+@media(max-width:480px){main{padding:18px 11px 35px}h1{font-size:20px}.panel{padding:12px}.summary{gap:7px}.stat span{font-size:10px}.stat strong{font-size:17px}.tools{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>BARC OCES 2026 · Physics</h1><p class="sub">70th Batch · Combined marks ranking</p></div>
+  <button id="theme" type="button" aria-label="Toggle light and dark theme">◐</button>
+</header>
+<section class="summary" aria-label="Summary">
+  <div class="stat"><span>Students</span><strong id="count">—</strong></div>
+  <div class="stat"><span>Subjects</span><strong id="subjects">—</strong></div>
+  <div class="stat"><span>Highest total</span><strong id="highest">—</strong></div>
+</section>
+<div class="grid">
+<section class="panel">
+  <h2>Ranking</h2>
+  <div class="tools">
+    <input id="search" class="search" type="search" placeholder="Search student…" aria-label="Search students">
+    <select id="sort" class="select" aria-label="Sort ranking"><option value="marks">Marks: high to low</option><option value="name">Name: A to Z</option></select>
+  </div>
+  <div class="tablewrap">
+    <table><thead><tr><th>Rank</th><th>Name</th><th>Marks</th><th>Out of</th></tr></thead><tbody id="body"></tbody></table>
+  </div>
+</section>
+<aside class="panel" aria-live="polite">
+  <div class="profiletop"><div><h2 id="pname">Student details</h2><div class="muted" id="pcomp"></div></div><span class="rankpill" id="prank">Rank —</span></div>
+  <div class="big" id="ptotal">—</div><div class="muted" id="pmax">Select a student to see subject marks</div>
+  <div class="breakdown" id="breakdown"></div>
+</aside>
+</div>
+<p class="footer">Unofficial batch compilation. Only OCES candidates are included. Abhay Awasthi's MP-II Part A score is recorded as 41. EMP-PHD entries and BF4 are excluded.</p>
+</main>
+<script src="marks.js"></script>
+<script>
+(()=>{
+"use strict";
+const D=window.BARC_MARKS;
+if(!D){document.getElementById("body").innerHTML='<tr><td colspan="4">Could not load marks.js</td></tr>';return}
+const $=id=>document.getElementById(id),fmt=n=>Number.isInteger(n)?String(n):Number(n).toFixed(1);
+const score=st=>{let total=0,max=0;D.subjects.forEach(s=>{const v=s.marks[st.id];if(v!==null&&v!==undefined&&v!==""){total+=Number(v);max+=s.max}});return{total,max}};
+const ranked=()=>{const a=D.students.map(st=>({st,...score(st)})).sort((a,b)=>b.total-a.total||a.st.name.localeCompare(b.st.name));let last=null,rank=0;return a.map((x,i)=>{if(last===null||x.total!==last)rank=i+1;last=x.total;return{...x,rank}})};
+let selected=D.students[0];
+function renderSummary(){const r=ranked();$("count").textContent=D.students.length;$("subjects").textContent=D.subjects.filter(s=>Object.values(s.marks).some(v=>v!==null&&v!==undefined&&v!=="")).length;$("highest").textContent=fmt(r[0]?.total??0)}
+function renderTable(){let q=$("search").value.trim().toLowerCase(),a=ranked();if($("sort").value==="name")a.sort((x,y)=>x.st.name.localeCompare(y.st.name));a=a.filter(x=>(x.st.name+" "+x.st.compNo).toLowerCase().includes(q));$("body").innerHTML="";if(!a.length){$("body").innerHTML='<tr><td colspan="4">No students found</td></tr>';return}a.forEach(x=>{const tr=document.createElement("tr");tr.tabIndex=0;tr.className=x.st.id===selected.id?"selected":"";tr.innerHTML=`<td class="rank">${x.rank}</td><td><span class="name">${x.st.name}</span><span class="comp">${x.st.compNo}</span></td><td class="total">${fmt(x.total)}</td><td>${fmt(x.max)}</td>`;const pick=()=>{selected=x.st;renderProfile();renderTable()};tr.onclick=pick;tr.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}};$("body").append(tr)})}
+function renderProfile(){const x=ranked().find(x=>x.st.id===selected.id);$("pname").textContent=selected.name;$("pcomp").textContent=selected.compNo;$("prank").textContent="Rank "+x.rank;$("ptotal").textContent=fmt(x.total);$("pmax").textContent="out of "+fmt(x.max)+" released marks";$("breakdown").innerHTML="";D.subjects.forEach(s=>{const v=s.marks[selected.id],has=v!==null&&v!==undefined&&v!=="";const d=document.createElement("div");d.className="subject";d.innerHTML=`<span>${s.name}</span><b>${has?fmt(Number(v))+" / "+s.max:"—"}</b><div class="bar"><i style="width:${has?Math.max(0,Math.min(100,100*v/s.max)):0}%"></i></div>`;$("breakdown").append(d)})}
+$("search").addEventListener("input",renderTable);$("sort").addEventListener("change",renderTable);$("theme").addEventListener("click",()=>document.documentElement.classList.toggle("light"));
+renderSummary();renderTable();renderProfile();
+})();
+</script>
+</body></html>
